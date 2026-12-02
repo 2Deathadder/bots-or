@@ -41,7 +41,8 @@ for d in "$GOLD"; do
   fi
   # 2. secrets chiffres, valeurs passees par stdin (jamais affichees)
   for k in $KEYS; do
-    v="$(grep -E "^$k=" "$ENVF" 2>/dev/null | head -1 | cut -d= -f2- | sed 's/^"//;s/"$//')"
+    # grep renvoie 1 si la cle est absente : neutralise pour ne pas tuer le script (pipefail + set -e)
+    v="$( { grep -E "^$k=" "$ENVF" 2>/dev/null || true; } | head -1 | cut -d= -f2- | sed 's/^"//;s/"$//')"
     if [ -n "$v" ]; then
       printf %s "$v" | gh secret set "$k" -R "$OWNER/$REPO_NAME" >/dev/null && echo "secret $k -> $REPO_NAME"
     fi
