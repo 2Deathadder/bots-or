@@ -1,0 +1,49 @@
+# Fait tourner le bot or Don Vo dans le cloud GitHub, PC eteint.
+# L'etat (state.json) est recommite dans le depot a chaque passage.
+# Les bots rattrapent toutes les bougies depuis le dernier passage : un retard du planificateur
+# GitHub (frequent, 5 a 15 min) ne fait perdre aucun trade, il retarde seulement l'alerte.
+name: bots-or
+on:
+  schedule:
+    - cron: "*/5 * * * 0-5"   # dimanche soir (ouverture) au vendredi, UTC
+  workflow_dispatch:
+concurrency:
+  group: bots-or
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -q -r requirements.txt
+      - name: Bots
+        id: bots
+        env:
+          REMOTE_ALL: "1"
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_TO: ${{ secrets.GMAIL_TO }}
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python run_all.py || echo "failed=1" >> "$GITHUB_OUTPUT"
+      - name: Sauvegarde de l'etat
+        run: |
+          git config user.name "bots-or"
+          git config user.email "bots-or@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "etat $(date -u +%F_%H:%M)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
+      - if: steps.bots.outputs.failed == '1'
+        run: exit 1

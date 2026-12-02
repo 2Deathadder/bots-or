@@ -1,0 +1,5 @@
+*.log
+*.bak*
+__pycache__/
+.state-*.tmp
+*.tmp
