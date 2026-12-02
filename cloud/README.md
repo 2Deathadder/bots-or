@@ -1,10 +1,18 @@
-# Faire tourner les bots PC éteint
+# Faire tourner le bot or Don Vo PC éteint
+
+Seul **Don Vo** est actif. Les bots range asiatique, fenêtre NY et BTC sont désactivés (moins
+rentables) : leur code et leur état restent sur le disque pour l'historique, mais leurs timers
+ne tournent plus. `asia_state.json` et `ny_state.json` sont donc figés.
 
 ## Solution retenue : GitHub Actions (gratuit, prête)
-`cloud/deploy.sh public` (ou `private`) : crée les dépôts `bots-or` et `btc-paper-trading`,
-envoie les secrets d'alerte depuis `~/.config/gold-notify.env`, coupe les timers du PC et
-installe `trading-sync.timer` (git pull toutes les 15 min) pour que Jarvis voie l'état à jour.
-Retour arrière : `cloud/deploy.sh retour`.
+`cloud/deploy.sh public` (ou `private`) : crée le dépôt `bots-or`, envoie les secrets d'alerte
+depuis `~/.config/gold-notify.env`, coupe les timers du PC et installe `trading-sync.timer`
+(git pull toutes les 15 min) pour que Jarvis voie l'état à jour.
+Retour arrière : `cloud/deploy.sh retour` (relance le timer or ; le BTC reste coupé).
+
+Identité git : le commit initial a besoin d'un `user.name`. S'il n'est pas configuré, le fournir
+par variables d'environnement plutôt qu'en modifiant la config git :
+`GIT_AUTHOR_NAME=bots-or GIT_AUTHOR_EMAIL=bots-or@users.noreply.github.com GIT_COMMITTER_NAME=bots-or GIT_COMMITTER_EMAIL=bots-or@users.noreply.github.com bash cloud/deploy.sh public`
 
 - Public : minutes illimitées, passage toutes les 5 min. Les états de comptes **virtuels** sont visibles ; les secrets restent chiffrés.
 - Privé : 2000 min/mois gratuites → passage toutes les 20 min (aucun trade perdu : les bots rattrapent les bougies manquées, seule l'alerte arrive plus tard).
