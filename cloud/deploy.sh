@@ -30,7 +30,9 @@ systemctl --user is-active -q gold-don-paper.service && sleep 30 || true
 
 for d in "$GOLD"; do
   cd "$d"
-  [ "$MODE" = private ] && sed -i 's#"\*/5 \* \* \* 0-5"#"*/20 * * * 0-5"#' .github/workflows/*.yml
+  # mode prive : quota 2000 min/mois -> passages toutes les 20 min. Expression remplacee de facon generique :
+  # ne depend plus de l'expression du mode public (sinon le sed ne matcherait plus et serait un no-op silencieux).
+  [ "$MODE" = private ] && sed -i -E 's#cron: "[^"]*"#cron: "7-59/20 * * 1-5"#' .github/workflows/*.yml
   [ -d .git ] || git init -q -b main
   git add -A && git commit -qm "Bot de trading papier Don Vo : version cloud" || true
   if ! git remote get-url origin >/dev/null 2>&1; then

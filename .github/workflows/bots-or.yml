@@ -5,7 +5,9 @@
 name: bots-or
 on:
   schedule:
-    - cron: "*/5 * * * 0-5"   # dimanche soir (ouverture) au vendredi, UTC
+    # every 5 min, offset by 3 : hors debut d'heure (la charge GitHub y provoque des retraits/abandons
+    # de runs planifies). Modifier cette ligne cron rearme aussi le planificateur s'il s'est endormi.
+    - cron: "3-59/5 * * * 0-5"   # dimanche soir (ouverture) au vendredi, UTC
   workflow_dispatch:
 concurrency:
   group: bots-or
